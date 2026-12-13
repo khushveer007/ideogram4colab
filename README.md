@@ -2,7 +2,7 @@
 
 # Ideogram 4.6 dev on Colab TPU
 
-[Ideogram46_Colab_TPU.ipynb](Ideogram46_Colab_TPU.ipynb) is an experimental notebook for one-image text-to-image generation. The full FP8 diffusion transformer stays in TPU high-bandwidth memory throughout the 12 denoising steps. Qwen3-VL-8B encodes the prompt on CPU once, and the TPU decoder produces the image.
+[Ideogram46_Colab_TPU.ipynb](Ideogram46_Colab_TPU.ipynb) is an experimental Colab notebook with an in-notebook interface for text-to-image generation and prompt-based image editing. The full FP8 diffusion transformer stays in TPU high-bandwidth memory throughout the 12 denoising steps. Qwen3-VL-8B encodes the prompt on CPU, and the VAE runs on the TPU.
 
 ## Run it in Colab
 
@@ -11,10 +11,11 @@
 3. Choose **Runtime → Change runtime type → TPU v5e-1**, then connect. Colab assigns hardware based on availability.
 4. Open **Secrets** (the key icon), add `HF_TOKEN` with a read token from the same Hugging Face account, and enable notebook access. For a fine-grained token, enable **Read access to contents of all public gated repos you can access**.
 5. Run the cells in order. If Colab prompts you to restart after **Install**, restart the session and resume at **Check the TPU**. That cell exercises FP8 weight conversion and attention. **Load the model** checks access to both repositories before downloading about 26 GB and prints the resident DiT weight size. Run it once per session.
-6. In **Encode the prompt**, edit `prompt` and run the cell. In **Generate an image**, leave the dimensions at `512 × 512` for the first run. Run the cell to preview the result and save `ideogram.png`. Use the Files sidebar to download it before disconnecting.
-7. Change `seed` and rerun **Generate an image** to reuse the encoded prompt. Once the first image works, try `1024 × 1024`. A new resolution can incur another round of TPU kernel compilation. If HBM runs out, reconnect and start at `512 × 512`.
+6. Run **Open the interface**. For text-to-image, enter a prompt, leave the upload empty, and click **Generate**. Start at `512 × 512`.
+7. To edit, upload one PNG, JPEG, or WebP, describe the change, and click **Edit image**. Edits keep the image's proportions and reduce its longest side to 1024 pixels if needed. The image must be at least 256 pixels on each side after resizing. A square 512-pixel image is a good first test.
+8. Use **Download PNG** to save the preview. Change the seed for another result with the same prompt, or click **Remove image** to return to text-to-image.
 
-The notebook supports text-to-image generation with plain text or an Ideogram JSON caption. Automatic prompt expansion is disabled. [Ideogram prompting guide](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md#json-caption-schema)
+Both modes accept plain text or an Ideogram JSON caption. Automatic prompt expansion is disabled. [Ideogram prompting guide](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md#json-caption-schema)
 
 If **Load the model** reports HTTP 401 or 403, open the model page named in the error while signed in to the account that created `HF_TOKEN`. Request or confirm access, check the token permissions in step 4, then rerun the load cell. [Hugging Face gated model access](https://huggingface.co/docs/hub/models-gated)
 
