@@ -12,12 +12,14 @@
 4. Open **Secrets** (the key icon), add `HF_TOKEN` with a read token from the same Hugging Face account, and enable notebook access. For a fine-grained token, enable **Read access to contents of all public gated repos you can access**.
 5. Run the cells in order. If Colab prompts you to restart after **Install**, restart the session and resume at **Check the TPU**. That cell exercises FP8 weight conversion and attention. **Load the model** checks access to both repositories before downloading about 26 GB and prints the resident DiT weight size. Run it once per session.
 6. Run **Open the interface**. For text-to-image, enter a prompt, leave the upload empty, and click **Generate**. For a first TPU check, try **1:1** and **Fast** for a `512 × 512` image. Choose **Custom** to enter a width and height in multiples of 16.
-7. To edit, upload one PNG, JPEG, or WebP, describe the change, and click **Edit image**. Edits keep the source proportions. **Auto** keeps the source size up to 1024 pixels on the longest side. Both sides must be at least 256 pixels after resizing.
+7. To edit, upload one PNG, JPEG, or WebP, describe the change, and click **Edit image**. Edits keep the source proportions. **Auto** uses the source size within the model’s limits. Both sides must be at least 256 pixels after resizing.
 8. Use **Download PNG** to save the preview. Change the seed for another result with the same prompt, or click **Remove image** to return to text-to-image.
 
 Both modes accept plain text or an Ideogram JSON caption. Automatic prompt expansion is disabled. [Ideogram prompting guide](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md#json-caption-schema)
 
-For text-to-image, **Auto** uses Qwen on the CPU to choose a ratio and detail level from the prompt. Auto quality can choose **Fast**, **Balanced**, or **High**. The first Auto run downloads a 1.24 GB Qwen output head. Manual settings skip that download. The quality choices cap the longest side at 512, 768, or 1024 pixels. All choices use the 12-step sampler.
+For a native **3840 × 2160** test, leave the upload empty, select **16:9** and **4K**, and click **Generate**. **9:16** produces **2160 × 3840**. A full 4K run may exceed the v5e-1’s 16 GiB of TPU memory.
+
+For text-to-image, **Auto** uses Qwen on the CPU to choose a ratio and detail level from the prompt. Auto quality can choose **Fast**, **Balanced**, or **High**. The first Auto run downloads a 1.24 GB Qwen output head. Manual settings skip that download. Manual quality choices cap the longest side at 512, 768, 1024, or 3840 pixels. **Custom** accepts dimensions within Ideogram’s resolution limits. All choices use the 12-step sampler.
 
 If **Load the model** reports HTTP 401 or 403, open the model page named in the error while signed in to the account that created `HF_TOKEN`. Request or confirm access, check the token permissions in step 4, then rerun the load cell. [Hugging Face gated model access](https://huggingface.co/docs/hub/models-gated)
 
