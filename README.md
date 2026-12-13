@@ -1,0 +1,19 @@
+<img src="assets/icon.svg" width="64" height="64" alt="">
+
+# Ideogram 4.6 dev on Colab TPU
+
+[Ideogram46_Colab_TPU.ipynb](Ideogram46_Colab_TPU.ipynb) is an experimental notebook for one-image text-to-image generation. The full FP8 diffusion transformer stays in TPU high-bandwidth memory throughout the 12 denoising steps. Qwen3-VL-8B encodes the prompt on CPU once, and the TPU decoder produces the image.
+
+## Run it in Colab
+
+1. Sign in to Hugging Face and accept the terms on both the [bf16 checkpoint](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev) and the [FP8 checkpoint](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-fp8). [Create a read token](https://huggingface.co/settings/tokens) on the same account.
+2. Save `Ideogram46_Colab_TPU.ipynb` to your computer. Open [Google Colab](https://colab.research.google.com/), choose **File → Upload notebook**, and select it.
+3. Choose **Runtime → Change runtime type → TPU v5e-1**, then connect. Colab assigns hardware based on availability.
+4. Open **Secrets** (the key icon), add `HF_TOKEN` with your read token, and enable notebook access.
+5. Run the cells in order. If Colab prompts you to restart after **Install**, restart the session and resume at **Check the TPU**. That cell exercises FP8 weight conversion and attention before any weights are fetched. **Load the model** downloads about 26 GB to the runtime's local disk on first use and prints the resident DiT weight size. Run it once per session.
+6. In **Encode the prompt**, edit `prompt` and run the cell. In **Generate an image**, leave the dimensions at `512 × 512` for the first run. Run the cell to preview the result and save `ideogram.png`. Use the Files sidebar to download it before disconnecting.
+7. Change `seed` and rerun **Generate an image** to reuse the encoded prompt. Once the first image works, try `1024 × 1024`. A new resolution can incur another round of TPU kernel compilation. If HBM runs out, reconnect and start at `512 × 512`.
+
+The notebook supports text-to-image generation with plain text or an Ideogram JSON caption. Automatic prompt expansion is disabled. [Ideogram prompting guide](https://github.com/ideogram-oss/ideogram4.6/blob/main/docs/prompting.md#json-caption-schema)
+
+The sampler and prompt encoder were tested on synthetic CPU inputs. Full-model TPU execution, peak memory, and generation speed still need a live Colab test.
